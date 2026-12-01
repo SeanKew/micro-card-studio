@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardStudio · 头版工坊</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner flex items-center justify-between">
+      <a class="brand" href="./" aria-label="CardStudio 首页"><span class="brand-mark" aria-hidden="true">▤</span> CardStudio</a>
+      <span class="header-label">头版工坊</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>制作你的头版</h1>
+      <p>把一条消息排成一张值得分享的报纸头版。</p>
+    </div>
+
+    <div class="workspace grid gap-6">
+      <section class="editor panel" aria-labelledby="editor-heading">
+        <h2 id="editor-heading">编辑内容</h2>
+        <form id="editor-form">
+          <div class="field">
+            <label for="headline-input">主标题</label>
+            <textarea id="headline-input" rows="2">今日突发：某程序员仅用1小时上线首个副业产品</textarea>
+          </div>
+          <div class="field">
+            <label for="dateline-input">副标题 / 日期栏</label>
+            <input id="dateline-input" type="text" value="2026年12月1日 · 晚间特刊">
+          </div>
+          <div class="field">
+            <label for="story-input">正文内容</label>
+            <textarea id="story-input" rows="4">从第一个想法到正式上线，只用了短短一小时。
+
+这位程序员把灵感做成了一个可以分享的作品，也为自己的副业计划写下了第一行。</textarea>
+          </div>
+          <div class="field">
+            <label for="image-input">配图上传</label>
+            <input id="image-input" type="file" accept="image/*" aria-describedby="image-status">
+            <p id="image-status" class="hint" role="status">图片仅在本机读取。</p>
+          </div>
+          <div class="field">
+            <label for="theme-input">版面风格</label>
+            <select id="theme-input">
+              <option value="classic">经典怀旧报刊风</option>
+              <option value="modern">现代极简黑金风</option>
+            </select>
+          </div>
+        </form>
+      </section>
+
+      <section class="preview panel" aria-labelledby="preview-heading">
+        <div class="preview-heading flex items-center justify-between">
+          <h2 id="preview-heading">实时预览</h2>
+          <span class="ratio">3:4</span>
+        </div>
+
+        <div class="canvas">
+          <article id="card" class="card" data-theme="classic" aria-label="头版预览">
+            <div class="masthead">今日头版</div>
+            <p id="card-dateline" class="dateline"></p>
+            <h3 id="card-headline" class="headline"></h3>
+            <div class="photo">
+              <div id="photo-placeholder" class="photo-placeholder" role="img" aria-label="默认报纸配图">
+                <span aria-hidden="true">▤</span>
+                <small aria-hidden="true">THE DAILY EDITION</small>
+              </div>
+              <img id="card-image" alt="头版配图" hidden>
+            </div>
+            <p id="card-story" class="story"></p>
+            <footer class="card-footer">Made with CardStudio</footer>
+          </article>
+        </div>
+
+        <button id="export-button" type="button">↓ &nbsp;导出高清 PNG 图片</button>
+        <p id="export-status" class="hint export-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
