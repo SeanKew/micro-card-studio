@@ -56,6 +56,35 @@ body { margin: 0; }
 :focus-visible { outline: 2px solid #557d62; outline-offset: 3px; }
 .hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .hint[data-error] { color: #993a2b; }
+.photo-controls, .template-panel {
+  margin: 16px 0 0;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.photo-controls:disabled { opacity: .55; }
+.photo-controls legend, .template-panel summary { font-size: 14px; font-weight: 650; }
+.photo-controls label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.photo-controls input { display: block; width: 100%; margin: 5px 0 10px; accent-color: var(--green); }
+.photo-controls output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.template-panel summary { cursor: pointer; }
+.template-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.template-colors input { height: 38px; padding: 4px; }
+.template-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.secondary-button {
+  padding: 6px 10px;
+  border: 1px solid #cdd4c9;
+  border-radius: 6px;
+  background: #f4f6ef;
+  color: var(--green);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#import-template, #issue-link, #submission-text { margin-top: 8px; }
+#issue-link { display: inline-block; color: var(--green); text-decoration: underline; font-size: 13px; }
+#submission-text { width: 100%; }
 
 .preview { background: #eeefe8; }
 .ratio { border: 1px solid #cdd4c9; border-radius: 6px; padding: 2px 8px; color: var(--green); font: 13px ui-monospace, monospace; }
@@ -66,9 +95,11 @@ body { margin: 0; }
   --type: #302318;
   --accent: #773b28;
   --photo-bg: #d8c29c;
+  --frame-width: 0px;
   width: 100%;
   aspect-ratio: 3 / 4;
   padding: 5.5cqw;
+  border: var(--frame-width) var(--frame-style, none) var(--accent);
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr) 20cqw auto;
   gap: 2cqw;
@@ -85,6 +116,19 @@ body { margin: 0; }
   --photo-bg: #302b21;
   font-family: system-ui, "Microsoft YaHei", sans-serif;
 }
+.card[data-border]:not([data-border="none"]) { --frame-width: 1cqw; }
+.card[data-border="solid"] { --frame-style: solid; }
+.card[data-border="double"] { --frame-style: double; }
+.card[data-border="dashed"] { --frame-style: dashed; }
+.card[data-theme="breaking"] { --photo-bg: #e7c3b8; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+.card[data-theme="breaking"] .masthead { border: 0; background: var(--accent); color: var(--paper); text-align: left; padding-inline: 2cqw; }
+.card[data-theme="breaking"] .dateline { text-align: left; border-bottom-width: 2px; }
+.card[data-theme="breaking"] .headline { font-weight: 950; }
+.card[data-theme="film"] { --photo-bg: #cec2b5; }
+.card[data-theme="film"] .masthead { border: 0; text-align: left; font-size: 7.5cqw; letter-spacing: .2em; }
+.card[data-theme="film"] .dateline { border-bottom-style: dotted; text-align: right; }
+.card[data-theme="film"] .photo { border: 1.2cqw solid var(--type); }
+.card[data-theme="film"] .headline { font-weight: 600; }
 .masthead {
   border-block: 0.7cqw double var(--accent);
   padding-block: 0.35cqw 0.7cqw;
@@ -94,6 +138,9 @@ body { margin: 0; }
   font-size: 10cqw;
   line-height: 1.12;
   letter-spacing: .12em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .dateline { margin: 0; border-bottom: 1px solid var(--accent); padding-bottom: 1.4cqw; text-align: center; color: var(--accent); font-size: 3.2cqw; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .headline, .story {
@@ -106,7 +153,7 @@ body { margin: 0; }
 }
 .headline { -webkit-line-clamp: 4; font-size: 6.5cqw; line-height: 1.15; font-weight: 900; }
 .photo { position: relative; overflow: hidden; background: var(--photo-bg); }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-placeholder {
   position: absolute;
   inset: 0;
