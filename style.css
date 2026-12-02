@@ -91,8 +91,19 @@ body { margin: 0; }
 .template-panel summary, .sticker-panel summary { cursor: pointer; }
 #add-text-sticker { margin-top: 8px; }
 #sticker-select { width: 100%; margin: 5px 0 10px; }
-.template-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.template-colors input { height: 38px; padding: 4px; }
+.template-colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.template-colors legend { padding-inline: 4px; font-size: 14px; font-weight: 650; }
+.template-colors .field { margin: 0; }
+.template-colors .field input { height: 40px; padding: 4px; cursor: pointer; }
 .template-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .secondary-button {
   display: inline-block;
@@ -138,6 +149,7 @@ body { margin: 0; }
   --frame-width: 0px;
   width: 100%;
   position: relative;
+  isolation: isolate;
   aspect-ratio: 3 / 4;
   padding: 5.5cqw;
   border: var(--frame-width) var(--frame-style, none) var(--accent);
@@ -152,6 +164,18 @@ body { margin: 0; }
   font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
   box-shadow: 0 5px 18px #22332422;
 }
+.card-template-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: -1;
+  pointer-events: none;
+}
+.card[data-pattern] .photo { background: transparent; }
+.card[data-pattern] .photo-placeholder { visibility: hidden; }
+#remove-template-pattern { margin-top: 8px; }
 .card[data-layout="story-top"] {
   grid-template-areas: "masthead" "date" "headline" "story" "photo" "footer";
   grid-template-rows: auto auto auto 20cqw minmax(0, 1fr) auto;
@@ -175,7 +199,8 @@ body { margin: 0; }
 .dateline { grid-area: date; }
 .headline { grid-area: headline; }
 .photo { grid-area: photo; }
-.story { grid-area: story; }
+.story-slot { grid-area: story; min-width: 0; min-height: 0; position: relative; }
+.story-slot .story { height: 100%; }
 .card-footer { grid-area: footer; }
 
 .card[data-theme="classic"] .masthead { border-block-width: 1.4cqw; letter-spacing: .03em; }
@@ -211,6 +236,28 @@ body { margin: 0; }
 .card[data-theme="film"] .headline { text-align: center; letter-spacing: .06em; }
 .card[data-typeface="serif"] { font-family: "Noto Serif CJK SC", Georgia, "Songti SC", serif; }
 .card[data-typeface="sans"] { font-family: system-ui, "Microsoft YaHei", sans-serif; }
+.card[data-typeface="newsprint"] { font-family: Georgia, "Times New Roman", "Noto Serif CJK SC", serif; }
+.card[data-typeface="rounded"] { font-family: "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "YouYuan", system-ui, sans-serif; }
+.card[data-typeface="mono"] { font-family: "Courier New", "Noto Sans Mono CJK SC", "SFMono-Regular", monospace; }
+.card[data-typeface="brush"] { font-family: "Kaiti SC", KaiTi, STKaiti, "Noto Serif CJK SC", cursive; }
+.card[data-typeface="condensed"] { font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "Microsoft YaHei", sans-serif; }
+.layout-handle {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset: 4px 4px auto auto;
+  padding: 4px 6px;
+  border: 1px solid #215641;
+  border-radius: 4px;
+  background: #f7fbf4;
+  color: #215641;
+  font: 600 clamp(10px, 3cqw, 13px)/1.2 system-ui, sans-serif;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.workspace:has(.template-panel[open]) .layout-handle { display: inline-block; }
+.layout-handle:active { cursor: grabbing; }
 .masthead {
   border-block: 0.7cqw double var(--accent);
   padding-block: 0.35cqw 0.7cqw;
@@ -235,7 +282,8 @@ body { margin: 0; }
 }
 .headline { -webkit-line-clamp: 4; font-size: 6.5cqw; line-height: 1.15; font-weight: 900; }
 .photo { position: relative; overflow: hidden; background: var(--photo-bg); }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+#apply-ai-writing { margin-top: 8px; }
 .photo.is-framable, .card-sticker {
   touch-action: none;
   cursor: grab;

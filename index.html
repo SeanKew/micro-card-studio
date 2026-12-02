@@ -50,6 +50,12 @@
           </div>
           <p id="ai-writing-status" class="hint" role="status"></p>
           <div class="field">
+            <label for="ai-writing-reply" data-en="Paste the AI reply to fill in your card">粘贴 AI 回复，自动填入卡片</label>
+            <textarea id="ai-writing-reply" rows="3" aria-describedby="ai-reply-status"></textarea>
+            <button id="apply-ai-writing" class="secondary-button" type="button" data-en="Fill in from AI reply">识别并填入</button>
+            <p id="ai-reply-status" class="hint" role="status"></p>
+          </div>
+          <div class="field">
             <label for="image-input" data-en="Upload a photo">配图上传</label>
             <input id="image-input" type="file" accept="image/*" aria-describedby="image-status">
             <p id="image-status" class="hint" role="status" data-en="Your photo stays on this device.">图片仅在本机读取。</p>
@@ -75,14 +81,19 @@
           </fieldset>
           <details class="template-panel">
             <summary data-en="Design your own newspaper style">自己设计报纸样式</summary>
-            <div class="field">
-              <label for="template-name" data-en="Style name">模板名称</label>
-              <input id="template-name" type="text" maxlength="40" required>
-            </div>
-            <div class="template-colors">
+            <fieldset class="template-colors">
+              <legend data-en="Color palette">调色板</legend>
               <div class="field"><label for="template-accent" data-en="Accent color">主色调</label><input id="template-accent" type="color"></div>
               <div class="field"><label for="template-paper" data-en="Background color">背景色</label><input id="template-paper" type="color"></div>
               <div class="field"><label for="template-ink" data-en="Text color">文字颜色</label><input id="template-ink" type="color"></div>
+            </fieldset>
+            <label id="pattern-tint-control" class="promotion-toggle" for="template-pattern-tint" hidden>
+              <input id="template-pattern-tint" type="checkbox">
+              <span data-en="Recolor the image with the accent and background colors">用主色调和背景色给图案着色</span>
+            </label>
+            <div class="field">
+              <label for="template-name" data-en="Style name">模板名称</label>
+              <input id="template-name" type="text" maxlength="40" required>
             </div>
             <div class="field">
               <label for="template-border" data-en="Card border">卡片边框</label>
@@ -105,6 +116,7 @@
                 <option value="photo-left" data-en="Photo on the left">图片在左，正文在右</option>
                 <option value="photo-right" data-en="Photo on the right">正文在左，图片在右</option>
               </select>
+              <p class="hint" data-en="In the preview, drag a layout handle up, down, left, or right. You can also focus a handle and use the arrow keys.">在预览中拖动图文版位手柄，可上下或左右换位。也可选中手柄后按方向键。</p>
             </div>
             <div class="field">
               <label for="template-typeface" data-en="Typeface">文字样式</label>
@@ -112,6 +124,11 @@
                 <option value="original" data-en="Default for this style">报纸原有字体</option>
                 <option value="serif" data-en="Classic serif">复古衬线字</option>
                 <option value="sans" data-en="Simple sans serif">简洁无衬线字</option>
+                <option value="newsprint" data-en="Newspaper serif">报刊衬线</option>
+                <option value="rounded" data-en="Rounded">圆体</option>
+                <option value="mono" data-en="Typewriter">打字机体</option>
+                <option value="brush" data-en="Calligraphy">书法楷体</option>
+                <option value="condensed" data-en="Condensed">窄体</option>
               </select>
             </div>
             <div class="template-actions">
@@ -119,7 +136,13 @@
               <button id="export-template" class="secondary-button" type="button" data-en="Download style file">下载样式文件</button>
               <button id="publish-template" class="secondary-button" type="button" data-en="Submit this style">投稿这个样式</button>
               <a class="secondary-button" data-template-ai href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-en="Design a style with ChatGPT">让 AI 生成模板</a>
-              <a class="secondary-button" data-template-ai href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" data-en="Design a style with Gemini">用 Gemini 生成模板</a>
+              <a id="gemini-pattern-link" class="secondary-button" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" data-en="Create a template image with Gemini">用 Gemini 生成模板图案</a>
+            </div>
+            <div class="field">
+              <label for="template-pattern-file" data-en="Import a template image">导入模板图案</label>
+              <input id="template-pattern-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="template-pattern-help">
+              <p id="template-pattern-help" class="hint" data-en="Download the image from Gemini, then choose it here to create a new editable style.">下载 Gemini 生成的图片，再从这里选取，即可创建一个可编辑的新样式。</p>
+              <button id="remove-template-pattern" class="secondary-button" type="button" data-en="Remove template image" hidden>移除模板图案</button>
             </div>
             <div class="field">
               <label for="template-file" data-en="Open a style file">打开样式文件</label>
@@ -182,17 +205,22 @@
 
         <div class="canvas">
           <article id="card" class="card" data-theme="classic" aria-label="头版预览" data-en-aria-label="Front page preview">
+            <img id="card-template-pattern" class="card-template-pattern" alt="" draggable="false" hidden>
             <div class="masthead" data-en="Today&#x27;s Front Page">今日头版</div>
             <p id="card-dateline" class="dateline"></p>
             <h3 id="card-headline" class="headline"></h3>
             <div class="photo">
+              <button type="button" class="layout-handle" data-layout-handle="photo" data-editor-only data-en="Move photo layout">拖动配图版位</button>
               <div id="photo-placeholder" class="photo-placeholder" role="img" aria-label="默认报纸配图" data-en-aria-label="Default newspaper photo">
                 <span aria-hidden="true">▤</span>
                 <small aria-hidden="true" data-en="Photo area">图片区域</small>
               </div>
               <img id="card-image" alt="头版配图" data-en-alt="Newspaper photo" draggable="false" hidden>
             </div>
-            <p id="card-story" class="story"></p>
+            <div class="story-slot">
+              <p id="card-story" class="story"></p>
+              <button type="button" class="layout-handle" data-layout-handle="story" data-editor-only data-en="Move story layout">拖动正文版位</button>
+            </div>
             <div id="card-stickers" class="card-stickers"></div>
             <footer class="card-footer">
               <div id="card-promotion" class="card-promotion" hidden>
