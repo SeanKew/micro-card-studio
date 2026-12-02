@@ -59,6 +59,7 @@ const card = document.querySelector("#card");
 const form = document.querySelector("#editor-form");
 const imageInput = document.querySelector("#image-input");
 const cardImage = document.querySelector("#card-image");
+const photoFrame = cardImage.closest(".photo");
 const placeholder = document.querySelector("#photo-placeholder");
 const imageStatus = document.querySelector("#image-status");
 const exportButton = document.querySelector("#export-button");
@@ -70,13 +71,7 @@ const cardPromotion = document.querySelector("#card-promotion");
 const promotionQr = document.querySelector("#promotion-qr");
 const promotionCaption = document.querySelector("#promotion-caption");
 const promotionLink = document.querySelector("#promotion-link");
-const photoControls = document.querySelector("#photo-controls");
-const zoom = document.querySelector("#photo-zoom");
-const offsetX = document.querySelector("#photo-x");
-const offsetY = document.querySelector("#photo-y");
-const zoomValue = document.querySelector("#zoom-value");
-const xValue = document.querySelector("#x-value");
-const yValue = document.querySelector("#y-value");
+const resetPhoto = document.querySelector("#reset-photo");
 const themeInput = document.querySelector("#theme-input");
 const builtInOptions = document.querySelector("#built-in-templates");
 const savedOptions = document.querySelector("#saved-templates");
@@ -135,6 +130,7 @@ const textFields = [
   ["#story-input", "#card-story"],
 ].map((pair) => pair.map((selector) => document.querySelector(selector)));
 const stickerLayer = document.querySelector("#card-stickers");
+const previewRemoveSticker = document.querySelector("#preview-remove-sticker");
 const stickerControls = document.querySelector("#sticker-controls");
 const stickerSelect = document.querySelector("#sticker-select");
 const stickerText = document.querySelector("#sticker-text");
@@ -144,6 +140,11 @@ const stickerSliders = Object.fromEntries(["x", "y", "size", "angle"].map((key) 
   key, document.querySelector("#sticker-" + key),
 ]));
 const stickers = [];
+const photoFraming = { x: 0, y: 0, size: 1, angle: 0 };
+const photoOffsetRange = { min: -100, max: 100 };
+const photoRanges = { x: photoOffsetRange, y: photoOffsetRange, size: { min: 0.5, max: 2.5 } };
+const canvasPointers = new Map();
+let canvasGesture;
 
 function updatePreview() {
   for (const [input, output] of textFields) {
@@ -321,16 +322,110 @@ function updatePromotion() {
 }
 
 function updatePhotoFraming() {
-  cardImage.style.transform = `translate(${offsetX.value}%, ${offsetY.value}%) scale(${zoom.value})`;
-  zoomValue.value = Number(zoom.value).toFixed(1) + "×";
-  xValue.value = offsetX.value + "%";
-  yValue.value = offsetY.value + "%";
+  const { x, y, size } = photoFraming;
+  cardImage.style.transform = `translate(${x}%, ${y}%) scale(${size})`;
+}
+
+function pointerGeometry() {
+  const [first, second] = canvasPointers.values();
+  if (!second) return { x: first.clientX, y: first.clientY, distance: 1, angle: 0 };
+  const dx = second.clientX - first.clientX;
+  const dy = second.clientY - first.clientY;
+  return {
+    x: first.clientX + dx / 2,
+    y: first.clientY + dy / 2,
+    distance: Math.max(1, Math.hypot(dx, dy)),
+    angle: Math.atan2(dy, dx),
+  };
+}
+
+function readGesture(sticker, start) {
+  const frame = sticker ? stickerLayer : photoFrame;
+  const rect = frame.getBoundingClientRect();
+  const width = frame.clientWidth;
+  const height = frame.clientHeight;
+  const originX = rect.left + frame.clientLeft + (sticker ? 0 : width / 2);
+  const originY = rect.top + frame.clientTop + (sticker ? 0 : height / 2);
+  const state = sticker ?? photoFraming;
+  return {
+    sticker, width, height, originX, originY, start,
+    centerX: originX + width * state.x / 100,
+    centerY: originY + height * state.y / 100,
+    size: state.size, angle: state.angle,
+  };
+}
+
+function startCanvasGesture(event) {
+  if (event.button !== 0 || canvasPointers.size >= 2 ||
+      (canvasPointers.size && event.pointerType !== "touch")) return;
+  let sticker = canvasGesture?.sticker;
+  if (!canvasPointers.size) {
+    const element = event.target.closest(".card-sticker");
+    sticker = stickers.find((item) => item.element === element);
+    if (!sticker && (cardImage.hidden || !photoFrame.contains(event.target))) return;
+    if (sticker) selectSticker(stickers.indexOf(sticker));
+  }
+  event.preventDefault();
+  canvasPointers.set(event.pointerId, event);
+  card.setPointerCapture(event.pointerId);
+  canvasGesture = readGesture(sticker, pointerGeometry());
+}
+
+function fitRange(value, range) {
+  return Number(Math.min(Number(range.max), Math.max(Number(range.min), value)).toFixed(2));
+}
+
+function moveCanvasGesture(event) {
+  if (!canvasPointers.has(event.pointerId)) return;
+  canvasPointers.set(event.pointerId, event);
+  applyCanvasTransform(canvasGesture, pointerGeometry());
+}
+
+function applyCanvasTransform(gesture, now) {
+  const { sticker, start, width, height, originX, originY, centerX, centerY, size, angle } = gesture;
+  if (!width || !height || (sticker ? !sticker.element.isConnected : cardImage.hidden)) return;
+  const ranges = sticker ? stickerSliders : photoRanges;
+  const nextSize = fitRange(size * now.distance / start.distance, ranges.size);
+  const scale = nextSize / size;
+  const rotation = sticker ? now.angle - start.angle : 0;
+  const dx = centerX - start.x;
+  const dy = centerY - start.y;
+  const nextX = now.x + scale * (dx * Math.cos(rotation) - dy * Math.sin(rotation));
+  const nextY = now.y + scale * (dx * Math.sin(rotation) + dy * Math.cos(rotation));
+  const x = fitRange(100 * (nextX - originX) / width, ranges.x);
+  const y = fitRange(100 * (nextY - originY) / height, ranges.y);
+
+  if (sticker) {
+    const degrees = angle + rotation * 180 / Math.PI;
+    const nextAngle = rotation ? ((degrees + 180) % 360 + 360) % 360 - 180 : angle;
+    Object.assign(sticker, { x, y, size: nextSize, angle: fitRange(nextAngle, ranges.angle) });
+    positionSticker(sticker);
+    if (stickers[stickerSelect.value] === sticker) syncStickerSliders();
+  } else {
+    Object.assign(photoFraming, { x, y, size: nextSize });
+    updatePhotoFraming();
+  }
+}
+
+function endCanvasGesture(event) {
+  if (!canvasPointers.delete(event.pointerId)) return;
+  if (canvasPointers.size) canvasGesture = readGesture(canvasGesture.sticker, pointerGeometry());
+  else canvasGesture = undefined;
+}
+
+function zoomPhotoWithWheel(event) {
+  if (cardImage.hidden || canvasPointers.size) return;
+  const unit = event.deltaMode;
+  const delta = event.deltaY * (unit === 1 ? 16 : unit === 2 ? photoFrame.clientHeight : 1);
+  if (!delta) return;
+  event.preventDefault();
+  const start = { x: event.clientX, y: event.clientY, distance: 1 };
+  const factor = Math.exp(-Math.max(-150, Math.min(150, delta)) * 0.002);
+  applyCanvasTransform(readGesture(null, start), { ...start, distance: factor });
 }
 
 function resetPhotoFraming() {
-  zoom.value = zoom.defaultValue;
-  offsetX.value = offsetX.defaultValue;
-  offsetY.value = offsetY.defaultValue;
+  Object.assign(photoFraming, { x: 0, y: 0, size: 1 });
   updatePhotoFraming();
 }
 
@@ -582,9 +677,18 @@ function positionSticker(sticker) {
 function showStickerControls(index) {
   stickerSelect.replaceChildren(...stickers.map((sticker, i) => new Option(sticker.label, i)));
   stickerControls.hidden = stickers.length === 0;
-  if (stickerControls.hidden) return;
+  selectSticker(index);
+}
+
+function selectSticker(index) {
   stickerSelect.value = index;
-  syncStickerSliders();
+  const selected = stickers[index];
+  previewRemoveSticker.hidden = !selected;
+  for (const sticker of stickers) {
+    sticker.outline.hidden = sticker !== selected;
+    sticker.element.setAttribute("aria-pressed", String(sticker === selected));
+  }
+  if (selected) syncStickerSliders();
 }
 
 function syncStickerSliders() {
@@ -599,17 +703,26 @@ function addSticker(label, image) {
   }
   const element = document.createElement("div");
   element.className = "card-sticker";
+  element.tabIndex = 0;
+  element.setAttribute("role", "button");
+  element.setAttribute("aria-label", label);
   if (image) {
     const img = document.createElement("img");
     img.alt = "";
     img.src = image;
+    img.draggable = false;
     element.append(img);
   } else {
     element.classList.add("card-sticker-text");
     element.textContent = label;
   }
+  const outline = document.createElement("span");
+  outline.className = "card-sticker-outline";
+  outline.setAttribute("aria-hidden", "true");
+  outline.setAttribute("data-editor-only", "");
+  element.append(outline);
   const sticker = {
-    element, label, image, x: 75 - (stickers.length % 3) * 14,
+    element, outline, label, image, x: 75 - (stickers.length % 3) * 14,
     y: 42 + (stickers.length % 4) * 12, size: 16, angle: -12,
   };
   stickers.push(sticker);
@@ -618,6 +731,15 @@ function addSticker(label, image) {
   showStickerControls(stickers.length - 1);
   showStatus(stickerStatus, "已加到卡片，可调整位置、大小和角度。");
   return true;
+}
+
+function removeSelectedSticker() {
+  if (!stickerSelect.value) return;
+  const index = Number(stickerSelect.value);
+  const [sticker] = stickers.splice(index, 1);
+  sticker.element.remove();
+  showStickerControls(Math.min(index, stickers.length - 1));
+  showStatus(stickerStatus, "已移除贴纸。");
 }
 
 async function addImageSticker() {
@@ -644,9 +766,10 @@ async function updateImage() {
   const currentSelection = ++selection;
   const [file] = imageInput.files;
   cardImage.hidden = true;
+  photoFrame.classList.remove("is-framable");
   cardImage.removeAttribute("src");
   placeholder.hidden = false;
-  photoControls.disabled = true;
+  resetPhoto.disabled = true;
   resetPhotoFraming();
 
   if (!file) {
@@ -660,8 +783,9 @@ async function updateImage() {
     if (currentSelection !== selection) return;
     cardImage.src = dataUrl;
     cardImage.hidden = false;
+    photoFrame.classList.add("is-framable");
     placeholder.hidden = true;
-    photoControls.disabled = false;
+    resetPhoto.disabled = false;
     showStatus(imageStatus, "配图已更新。");
   } catch {
     if (currentSelection !== selection) return;
@@ -679,7 +803,7 @@ async function exportCard() {
     }
     const png = await window.htmlToImage.toPng(card, {
       pixelRatio: 2,
-      filter: (node) => !node.hidden,
+      filter: (node) => !node.hidden && !node.hasAttribute?.("data-editor-only"),
     });
     downloadFile(png, "cardstudio-frontpage.png");
     showStatus(exportStatus, "PNG 已生成。");
@@ -737,7 +861,7 @@ document.querySelector("#add-text-sticker").addEventListener("click", () => {
   }
 });
 stickerImage.addEventListener("change", addImageSticker);
-stickerSelect.addEventListener("change", syncStickerSliders);
+stickerSelect.addEventListener("change", () => selectSticker(Number(stickerSelect.value)));
 for (const [key, slider] of Object.entries(stickerSliders)) {
   slider.addEventListener("input", () => {
     const sticker = stickers[stickerSelect.value];
@@ -745,18 +869,26 @@ for (const [key, slider] of Object.entries(stickerSliders)) {
     positionSticker(sticker);
   });
 }
-document.querySelector("#remove-sticker").addEventListener("click", () => {
-  const index = Number(stickerSelect.value);
-  const [sticker] = stickers.splice(index, 1);
-  sticker.element.remove();
-  showStickerControls(Math.min(index, stickers.length - 1));
-  showStatus(stickerStatus, "已移除贴纸。");
+document.querySelector("#remove-sticker").addEventListener("click", removeSelectedSticker);
+previewRemoveSticker.addEventListener("click", removeSelectedSticker);
+stickerLayer.addEventListener("keydown", (event) => {
+  if (!["Enter", " ", "Delete"].includes(event.key)) return;
+  const index = stickers.findIndex((sticker) => sticker.element === event.target);
+  if (index === -1) return;
+  event.preventDefault();
+  selectSticker(index);
+  if (event.key === "Delete") removeSelectedSticker();
 });
+card.addEventListener("pointerdown", startCanvasGesture);
+card.addEventListener("pointermove", moveCanvasGesture);
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  card.addEventListener(type, endCanvasGesture);
+}
 imageInput.addEventListener("change", updateImage);
 promotionUrl.addEventListener("input", updatePromotion);
 promotionEnabled.addEventListener("change", updatePromotion);
-photoControls.addEventListener("input", updatePhotoFraming);
-document.querySelector("#reset-photo").addEventListener("click", resetPhotoFraming);
+photoFrame.addEventListener("wheel", zoomPhotoWithWheel, { passive: false });
+resetPhoto.addEventListener("click", resetPhotoFraming);
 themeInput.addEventListener("change", selectTemplate);
 for (const input of Object.values(templateFields)) {
   input.addEventListener("input", () => {

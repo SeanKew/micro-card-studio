@@ -54,16 +54,6 @@
             <input id="image-input" type="file" accept="image/*" aria-describedby="image-status">
             <p id="image-status" class="hint" role="status" data-en="Your photo stays on this device.">图片仅在本机读取。</p>
           </div>
-          <fieldset id="photo-controls" class="photo-controls" disabled>
-            <legend data-en="Adjust the photo">配图取景</legend>
-            <label for="photo-zoom"><span data-en="Zoom">缩放</span> <output id="zoom-value" for="photo-zoom">1.0×</output></label>
-            <input id="photo-zoom" type="range" min="0.5" max="2.5" step="0.1" value="1">
-            <label for="photo-x"><span data-en="Move left or right">水平偏移</span> <output id="x-value" for="photo-x">0%</output></label>
-            <input id="photo-x" type="range" min="-100" max="100" value="0">
-            <label for="photo-y"><span data-en="Move up or down">垂直偏移</span> <output id="y-value" for="photo-y">0%</output></label>
-            <input id="photo-y" type="range" min="-100" max="100" value="0">
-            <button id="reset-photo" class="secondary-button" type="button" data-en="Reset photo position">恢复图片原位</button>
-          </fieldset>
           <div class="field">
             <label for="theme-input" data-en="Choose a newspaper style">选择报纸样式</label>
             <select id="theme-input">
@@ -167,13 +157,13 @@
               <label for="sticker-select" data-en="Choose a sticker to adjust">选择要调整的贴纸</label>
               <select id="sticker-select"></select>
               <label for="sticker-x" data-en="Left or right">左右位置</label>
-              <input id="sticker-x" type="range" min="5" max="95" value="75">
+              <input id="sticker-x" type="range" min="5" max="95" step="any" value="75">
               <label for="sticker-y" data-en="Up or down">上下位置</label>
-              <input id="sticker-y" type="range" min="7" max="93" value="40">
+              <input id="sticker-y" type="range" min="7" max="93" step="any" value="40">
               <label for="sticker-size" data-en="Size">大小</label>
-              <input id="sticker-size" type="range" min="8" max="32" value="16">
+              <input id="sticker-size" type="range" min="8" max="32" step="any" value="16">
               <label for="sticker-angle" data-en="Rotation">旋转角度</label>
-              <input id="sticker-angle" type="range" min="-180" max="180" value="-12">
+              <input id="sticker-angle" type="range" min="-180" max="180" step="any" value="-12">
               <button id="remove-sticker" class="secondary-button" type="button" data-en="Remove this sticker">移除这张贴纸</button>
             </fieldset>
             <p id="sticker-status" class="hint" role="status"></p>
@@ -184,7 +174,10 @@
       <section class="preview panel" aria-labelledby="preview-heading">
         <div class="preview-heading flex items-center justify-between">
           <h2 id="preview-heading" data-en="Live preview">实时预览</h2>
-          <span class="ratio">3:4</span>
+          <div class="preview-heading-actions">
+            <button id="reset-photo" class="secondary-button" type="button" data-en="Reset photo position" disabled>恢复图片原位</button>
+            <span class="ratio">3:4</span>
+          </div>
         </div>
 
         <div class="canvas">
@@ -197,10 +190,10 @@
                 <span aria-hidden="true">▤</span>
                 <small aria-hidden="true" data-en="Photo area">图片区域</small>
               </div>
-              <img id="card-image" alt="头版配图" data-en-alt="Newspaper photo" hidden>
+              <img id="card-image" alt="头版配图" data-en-alt="Newspaper photo" draggable="false" hidden>
             </div>
             <p id="card-story" class="story"></p>
-            <div id="card-stickers" class="card-stickers" aria-hidden="true"></div>
+            <div id="card-stickers" class="card-stickers"></div>
             <footer class="card-footer">
               <div id="card-promotion" class="card-promotion" hidden>
                 <img id="promotion-qr" alt="推广链接二维码" data-en-alt="QR code for the share link" hidden>
@@ -214,6 +207,10 @@
           </article>
         </div>
 
+        <div class="preview-tools">
+          <p class="hint" data-en="Drag to move. Scroll over the photo or pinch to zoom. Twist two fingers to rotate a sticker.">拖动可移动；鼠标悬停配图时滚轮可缩放，触屏可双指捏合。双指转动可旋转贴纸。</p>
+          <button id="preview-remove-sticker" class="secondary-button" type="button" data-en="Remove selected sticker" hidden>删除选中的贴纸</button>
+        </div>
         <button id="export-button" type="button" data-en="↓ Download high-resolution image">↓ &nbsp;下载高清图片</button>
         <p id="export-status" class="hint export-status" role="status"></p>
       </section>
