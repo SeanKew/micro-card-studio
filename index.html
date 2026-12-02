@@ -4,138 +4,230 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="cardstudio-repository" content="SeanKew/micro-card-studio">
-  <title>CardStudio · 头版工坊</title>
+  <title data-en="CardStudio · Front Page Studio">CardStudio · 头版工坊</title>
   <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner flex items-center justify-between">
-      <a class="brand" href="./" aria-label="CardStudio 首页"><span class="brand-mark" aria-hidden="true">▤</span> CardStudio</a>
-      <span class="header-label">头版工坊</span>
+      <a class="brand" href="./" aria-label="CardStudio 首页" data-en-aria-label="CardStudio home"><span class="brand-mark" aria-hidden="true">▤</span> CardStudio</a>
+      <div class="language-switch" role="group" aria-label="界面语言" data-en-aria-label="Interface language">
+        <button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
   <main class="shell">
     <div class="intro">
-      <h1>制作你的头版</h1>
-      <p>把一条消息排成一张值得分享的报纸头版。</p>
+      <h1 data-en="Make your front page">制作你的头版</h1>
+      <p data-en="Turn a story into a newspaper front page worth sharing.">把一条消息排成一张值得分享的报纸头版。</p>
     </div>
 
     <div class="workspace grid gap-6">
       <section class="editor panel" aria-labelledby="editor-heading">
-        <h2 id="editor-heading">编辑内容</h2>
+        <h2 id="editor-heading" data-en="Edit your card">编辑内容</h2>
         <form id="editor-form">
           <div class="field">
-            <label for="headline-input">主标题</label>
-            <textarea id="headline-input" rows="2">今日突发：某程序员仅用1小时上线首个副业产品</textarea>
+            <label for="headline-input" data-en="Headline">主标题</label>
+            <textarea id="headline-input" rows="2"></textarea>
           </div>
           <div class="field">
-            <label for="dateline-input">副标题 / 日期栏</label>
-            <input id="dateline-input" type="text" value="2026年12月1日 · 晚间特刊">
+            <label for="dateline-input" data-en="Subtitle or date">副标题 / 日期栏</label>
+            <input id="dateline-input" type="text">
           </div>
           <div class="field">
-            <label for="story-input">正文内容</label>
-            <textarea id="story-input" rows="4">从第一个想法到正式上线，只用了短短一小时。
-
-这位程序员把灵感做成了一个可以分享的作品，也为自己的副业计划写下了第一行。</textarea>
+            <label for="story-input" data-en="Story">正文内容</label>
+            <textarea id="story-input" rows="4"></textarea>
           </div>
+          <div class="template-actions" id="ai-writing-links">
+            <a class="secondary-button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-en="Write with ChatGPT">用 ChatGPT 写文案</a>
+            <a class="secondary-button" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" data-en="Write with Gemini">用 Gemini 写文案</a>
+          </div>
+          <p id="ai-writing-status" class="hint" role="status"></p>
           <div class="field">
-            <label for="image-input">配图上传</label>
+            <label for="image-input" data-en="Upload a photo">配图上传</label>
             <input id="image-input" type="file" accept="image/*" aria-describedby="image-status">
-            <p id="image-status" class="hint" role="status">图片仅在本机读取。</p>
+            <p id="image-status" class="hint" role="status" data-en="Your photo stays on this device.">图片仅在本机读取。</p>
           </div>
           <fieldset id="photo-controls" class="photo-controls" disabled>
-            <legend>配图取景</legend>
-            <label for="photo-zoom">缩放 <output id="zoom-value" for="photo-zoom">1.0×</output></label>
+            <legend data-en="Adjust the photo">配图取景</legend>
+            <label for="photo-zoom"><span data-en="Zoom">缩放</span> <output id="zoom-value" for="photo-zoom">1.0×</output></label>
             <input id="photo-zoom" type="range" min="0.5" max="2.5" step="0.1" value="1">
-            <label for="photo-x">水平偏移 <output id="x-value" for="photo-x">0%</output></label>
+            <label for="photo-x"><span data-en="Move left or right">水平偏移</span> <output id="x-value" for="photo-x">0%</output></label>
             <input id="photo-x" type="range" min="-100" max="100" value="0">
-            <label for="photo-y">垂直偏移 <output id="y-value" for="photo-y">0%</output></label>
+            <label for="photo-y"><span data-en="Move up or down">垂直偏移</span> <output id="y-value" for="photo-y">0%</output></label>
             <input id="photo-y" type="range" min="-100" max="100" value="0">
-            <button id="reset-photo" class="secondary-button" type="button">居中 / 重置</button>
+            <button id="reset-photo" class="secondary-button" type="button" data-en="Reset photo position">恢复图片原位</button>
           </fieldset>
           <div class="field">
-            <label for="theme-input">版面风格</label>
+            <label for="theme-input" data-en="Choose a newspaper style">选择报纸样式</label>
             <select id="theme-input">
-              <optgroup id="built-in-templates" label="内置模板"></optgroup>
-              <optgroup id="saved-templates" label="我的模板" hidden></optgroup>
+              <optgroup id="built-in-templates" label="内置模板" data-en-label="Built-in styles"></optgroup>
+              <optgroup id="saved-templates" label="我的模板" data-en-label="My Styles" hidden></optgroup>
             </select>
           </div>
-          <details class="template-panel">
-            <summary>自定义 / 编辑当前模板</summary>
+          <fieldset class="promotion-settings">
+            <legend data-en="Share link and QR code">分享链接和二维码</legend>
             <div class="field">
-              <label for="template-name">模板名称</label>
+              <label for="promotion-url" data-en="Website the QR code opens">扫码后打开的网址</label>
+              <input id="promotion-url" type="url" inputmode="url" placeholder="https://example.com" aria-describedby="promotion-status">
+            </div>
+            <label class="promotion-toggle" for="promotion-enabled">
+              <input id="promotion-enabled" type="checkbox" checked>
+              <span data-en="Show the QR code and link on the image">在图片上显示二维码和网址</span>
+            </label>
+            <p id="promotion-status" class="hint" role="status"></p>
+          </fieldset>
+          <details class="template-panel">
+            <summary data-en="Design your own newspaper style">自己设计报纸样式</summary>
+            <div class="field">
+              <label for="template-name" data-en="Style name">模板名称</label>
               <input id="template-name" type="text" maxlength="40" required>
             </div>
             <div class="template-colors">
-              <div class="field"><label for="template-accent">主色调</label><input id="template-accent" type="color"></div>
-              <div class="field"><label for="template-paper">背景色</label><input id="template-paper" type="color"></div>
-              <div class="field"><label for="template-ink">文字颜色</label><input id="template-ink" type="color"></div>
+              <div class="field"><label for="template-accent" data-en="Accent color">主色调</label><input id="template-accent" type="color"></div>
+              <div class="field"><label for="template-paper" data-en="Background color">背景色</label><input id="template-paper" type="color"></div>
+              <div class="field"><label for="template-ink" data-en="Text color">文字颜色</label><input id="template-ink" type="color"></div>
             </div>
             <div class="field">
-              <label for="template-border">卡片边框</label>
+              <label for="template-border" data-en="Card border">卡片边框</label>
               <select id="template-border">
-                <option value="none">无边框</option>
-                <option value="solid">实线</option>
-                <option value="double">双线</option>
-                <option value="dashed">虚线</option>
+                <option value="none" data-en="No border">无边框</option>
+                <option value="solid" data-en="Solid">实线</option>
+                <option value="double" data-en="Double">双线</option>
+                <option value="dashed" data-en="Dashed">虚线</option>
               </select>
             </div>
             <div class="field">
-              <label for="template-masthead">版头标签</label>
-              <input id="template-masthead" type="text" maxlength="20" required>
-            </div>
-            <div class="template-actions">
-              <button id="save-template" class="secondary-button" type="button">保存为我的模板</button>
-              <button id="export-template" class="secondary-button" type="button">导出模板 JSON</button>
-              <button id="publish-template" class="secondary-button" type="button">发布模板</button>
+              <label for="template-masthead" data-en="Newspaper name">报纸名称</label>
+              <input id="template-masthead" type="text" maxlength="32" required>
             </div>
             <div class="field">
-              <label for="template-file">从 JSON 文件导入</label>
+              <label for="template-layout" data-en="Photo and story layout">图片和正文怎么摆</label>
+              <select id="template-layout">
+                <option value="photo-top" data-en="Photo above story">图片在上，正文在下</option>
+                <option value="story-top" data-en="Story above photo">正文在上，图片在下</option>
+                <option value="photo-left" data-en="Photo on the left">图片在左，正文在右</option>
+                <option value="photo-right" data-en="Photo on the right">正文在左，图片在右</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="template-typeface" data-en="Typeface">文字样式</label>
+              <select id="template-typeface">
+                <option value="original" data-en="Default for this style">报纸原有字体</option>
+                <option value="serif" data-en="Classic serif">复古衬线字</option>
+                <option value="sans" data-en="Simple sans serif">简洁无衬线字</option>
+              </select>
+            </div>
+            <div class="template-actions">
+              <button id="save-template" class="secondary-button" type="button" data-en="Save to My Styles">存到我的样式</button>
+              <button id="export-template" class="secondary-button" type="button" data-en="Download style file">下载样式文件</button>
+              <button id="publish-template" class="secondary-button" type="button" data-en="Submit this style">投稿这个样式</button>
+              <a class="secondary-button" data-template-ai href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-en="Design a style with ChatGPT">让 AI 生成模板</a>
+              <a class="secondary-button" data-template-ai href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" data-en="Design a style with Gemini">用 Gemini 生成模板</a>
+            </div>
+            <div class="field">
+              <label for="template-file" data-en="Open a style file">打开样式文件</label>
               <input id="template-file" type="file" accept=".json,application/json">
             </div>
             <div class="field">
-              <label for="template-json">或粘贴模板 JSON</label>
+              <label for="template-json" data-en="Or paste an AI reply or shared style code">或粘贴 AI 回复、别人分享的样式代码</label>
               <textarea id="template-json" rows="3" spellcheck="false"></textarea>
             </div>
-            <button id="import-template" class="secondary-button" type="button">导入模板 JSON</button>
+            <button id="import-template" class="secondary-button" type="button" data-en="Apply and save this style">使用并保存这个样式</button>
+            <p id="template-ai-status" class="hint" role="status"></p>
             <p id="template-status" class="hint" role="status"></p>
-            <a id="issue-link" target="_blank" rel="noopener noreferrer" hidden>打开 GitHub 投稿草稿</a>
-            <textarea id="submission-text" rows="5" aria-label="模板投稿文本" readonly hidden></textarea>
+            <a id="issue-link" target="_blank" rel="noopener noreferrer" hidden data-en="Open submission page">打开投稿页面</a>
+            <textarea id="submission-text" rows="5" aria-label="模板投稿文本" data-en-aria-label="Style submission text" readonly hidden></textarea>
+          </details>
+          <details class="sticker-panel">
+            <summary data-en="Add stickers to your card">给卡片加贴纸</summary>
+            <div id="sticker-presets" class="template-actions">
+              <button class="secondary-button" data-sticker="★" type="button" data-en="★ Star">★ 星星</button>
+              <button class="secondary-button" data-sticker="♥" type="button" data-en="♥ Heart">♥ 爱心</button>
+              <button class="secondary-button" data-sticker="独家" type="button" data-en="Exclusive stamp">独家印章</button>
+              <button class="secondary-button" data-sticker="好消息" type="button" data-en="Good news">好消息</button>
+            </div>
+            <div class="field">
+              <label for="sticker-text" data-en="Make a text sticker">自制文字贴纸</label>
+              <input id="sticker-text" type="text" maxlength="16" placeholder="写几个字或输入表情" data-en-placeholder="Type a few words or add an emoji">
+            </div>
+            <button id="add-text-sticker" class="secondary-button" type="button" data-en="Add text sticker">添加文字贴纸</button>
+            <div class="field">
+              <label for="sticker-image" data-en="Upload a sticker image">上传图片贴纸</label>
+              <input id="sticker-image" type="file" accept="image/png,image/jpeg,image/webp">
+            </div>
+            <fieldset id="sticker-controls" class="photo-controls" hidden>
+              <legend data-en="Adjust sticker">调整贴纸</legend>
+              <label for="sticker-select" data-en="Choose a sticker to adjust">选择要调整的贴纸</label>
+              <select id="sticker-select"></select>
+              <label for="sticker-x" data-en="Left or right">左右位置</label>
+              <input id="sticker-x" type="range" min="5" max="95" value="75">
+              <label for="sticker-y" data-en="Up or down">上下位置</label>
+              <input id="sticker-y" type="range" min="7" max="93" value="40">
+              <label for="sticker-size" data-en="Size">大小</label>
+              <input id="sticker-size" type="range" min="8" max="32" value="16">
+              <label for="sticker-angle" data-en="Rotation">旋转角度</label>
+              <input id="sticker-angle" type="range" min="-180" max="180" value="-12">
+              <button id="remove-sticker" class="secondary-button" type="button" data-en="Remove this sticker">移除这张贴纸</button>
+            </fieldset>
+            <p id="sticker-status" class="hint" role="status"></p>
           </details>
         </form>
       </section>
 
       <section class="preview panel" aria-labelledby="preview-heading">
         <div class="preview-heading flex items-center justify-between">
-          <h2 id="preview-heading">实时预览</h2>
+          <h2 id="preview-heading" data-en="Live preview">实时预览</h2>
           <span class="ratio">3:4</span>
         </div>
 
         <div class="canvas">
-          <article id="card" class="card" data-theme="classic" aria-label="头版预览">
-            <div class="masthead">今日头版</div>
+          <article id="card" class="card" data-theme="classic" aria-label="头版预览" data-en-aria-label="Front page preview">
+            <div class="masthead" data-en="Today&#x27;s Front Page">今日头版</div>
             <p id="card-dateline" class="dateline"></p>
             <h3 id="card-headline" class="headline"></h3>
             <div class="photo">
-              <div id="photo-placeholder" class="photo-placeholder" role="img" aria-label="默认报纸配图">
+              <div id="photo-placeholder" class="photo-placeholder" role="img" aria-label="默认报纸配图" data-en-aria-label="Default newspaper photo">
                 <span aria-hidden="true">▤</span>
-                <small aria-hidden="true">THE DAILY EDITION</small>
+                <small aria-hidden="true" data-en="Photo area">图片区域</small>
               </div>
-              <img id="card-image" alt="头版配图" hidden>
+              <img id="card-image" alt="头版配图" data-en-alt="Newspaper photo" hidden>
             </div>
             <p id="card-story" class="story"></p>
-            <footer class="card-footer">Made with CardStudio</footer>
+            <div id="card-stickers" class="card-stickers" aria-hidden="true"></div>
+            <footer class="card-footer">
+              <div id="card-promotion" class="card-promotion" hidden>
+                <img id="promotion-qr" alt="推广链接二维码" data-en-alt="QR code for the share link" hidden>
+                <div class="promotion-copy">
+                  <span id="promotion-caption"></span>
+                  <a id="promotion-link" target="_blank" rel="noopener noreferrer" hidden></a>
+                </div>
+              </div>
+              <span class="card-watermark">Made with CardStudio</span>
+            </footer>
           </article>
         </div>
 
-        <button id="export-button" type="button">↓ &nbsp;导出高清 PNG 图片</button>
+        <button id="export-button" type="button" data-en="↓ Download high-resolution image">↓ &nbsp;下载高清图片</button>
         <p id="export-status" class="hint export-status" role="status"></p>
       </section>
     </div>
   </main>
+  <dialog id="prompt-dialog" aria-labelledby="prompt-dialog-title">
+    <form method="dialog">
+      <h2 id="prompt-dialog-title" data-en="Copy the prompt manually">手动复制指令</h2>
+      <p data-en="Your browser blocked automatic copying. Copy the text below, then paste it into the AI chat.">浏览器没能自动复制。请复制下面的文字，再粘贴到 AI 聊天页面。</p>
+      <textarea id="prompt-dialog-text" aria-label="要复制的指令" data-en-aria-label="Prompt to copy" rows="8" readonly></textarea>
+      <button id="retry-prompt-copy" class="secondary-button" type="button" data-en="Select all and copy">全选并复制</button>
+      <button class="secondary-button" data-en="Close">关闭</button>
+      <p id="prompt-copy-status" class="hint" role="status"></p>
+    </form>
+  </dialog>
 </body>
 </html>
